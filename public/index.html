@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Contact Directory</title>
+  <style>
+    /* ── Reset & Base ────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --primary:   #2563eb;
+      --primary-h: #1d4ed8;
+      --danger:    #dc2626;
+      --danger-h:  #b91c1c;
+      --success:   #16a34a;
+      --warn:      #d97706;
+      --bg:        #f1f5f9;
+      --card:      #ffffff;
+      --border:    #e2e8f0;
+      --text:      #1e293b;
+      --muted:     #64748b;
+      --radius:    10px;
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* ── Header ──────────────────────────────────────────── */
+    header {
+      background: var(--primary);
+      color: #fff;
+      padding: 1.1rem 2rem;
+      display: flex;
+      align-items: center;
+      gap: .75rem;
+      box-shadow: 0 2px 8px rgba(0,0,0,.15);
+    }
+    header .logo { font-size: 1.6rem; }
+    header h1   { font-size: 1.3rem; font-weight: 700; letter-spacing: .3px; }
+    header span { font-size: .85rem; opacity: .8; margin-left: auto; }
+
+    /* ── Layout ──────────────────────────────────────────── */
+    main {
+      max-width: 1100px;
+      margin: 2rem auto;
+      padding: 0 1.2rem;
+      display: grid;
+      grid-template-columns: 340px 1fr;
+      gap: 1.5rem;
+    }
+
+    /* ── Card ────────────────────────────────────────────── */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.4rem 1.6rem;
+      box-shadow: 0 1px 4px rgba(0,0,0,.06);
+    }
+    .card h2 {
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 1.1rem;
+      color: var(--primary);
+      border-bottom: 2px solid var(--border);
+      padding-bottom: .55rem;
+    }
+
+    /* ── Form ────────────────────────────────────────────── */
+    .form-group { margin-bottom: .9rem; }
+    label {
+      display: block;
+      font-size: .8rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: .3rem;
+      text-transform: uppercase;
+      letter-spacing: .4px;
+    }
+    input, select {
+      width: 100%;
+      padding: .55rem .75rem;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      font-size: .92rem;
+      color: var(--text);
+      background: #f8fafc;
+      transition: border-color .2s, box-shadow .2s;
+      outline: none;
+    }
+    input:focus, select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37,99,235,.15);
+      background: #fff;
+    }
+    input.required-err { border-color: var(--danger); }
+
+    /* ── Buttons ─────────────────────────────────────────── */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: .4rem;
+      padding: .6rem 1.1rem;
+      border: none;
+      border-radius: 7px;
+      font-size: .88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background .15s, transform .1s;
+    }
+    .btn:active { transform: scale(.97); }
+    .btn-primary { background: var(--primary); color: #fff; width: 100%; justify-content: center; padding: .7rem; font-size: .95rem; }
+    .btn-primary:hover { background: var(--primary-h); }
+    .btn-secondary { background: #e2e8f0; color: var(--text); }
+    .btn-secondary:hover { background: #cbd5e1; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-danger:hover { background: var(--danger-h); }
+    .btn-edit  { background: #eff6ff; color: var(--primary); border: 1px solid #bfdbfe; }
+    .btn-edit:hover { background: #dbeafe; }
+    .btn-sm { padding: .35rem .65rem; font-size: .8rem; border-radius: 5px; }
+
+    /* ── Search bar ──────────────────────────────────────── */
+    .search-row {
+      display: flex;
+      gap: .6rem;
+      margin-bottom: 1rem;
+    }
+    .search-row input { flex: 1; }
+
+    /* ── Stats row ───────────────────────────────────────── */
+    .stats {
+      display: flex;
+      gap: .7rem;
+      margin-bottom: 1rem;
+      flex-wrap: wrap;
+    }
+    .badge {
+      background: #eff6ff;
+      color: var(--primary);
+      border: 1px solid #bfdbfe;
+      border-radius: 20px;
+      padding: .25rem .75rem;
+      font-size: .78rem;
+      font-weight: 600;
+    }
+
+    /* ── Table ───────────────────────────────────────────── */
+    .table-wrap { overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: .88rem;
+    }
+    th {
+      background: #f8fafc;
+      color: var(--muted);
+      font-size: .75rem;
+      text-transform: uppercase;
+      letter-spacing: .5px;
+      padding: .65rem .9rem;
+      text-align: left;
+      border-bottom: 2px solid var(--border);
+    }
+    td {
+      padding: .7rem .9rem;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: #f8fafc; }
+
+    .cat-badge {
+      display: inline-block;
+      padding: .18rem .55rem;
+      border-radius: 4px;
+      font-size: .73rem;
+      font-weight: 600;
+    }
+    .cat-Family { background: #fef9c3; color: #92400e; }
+    .cat-Friend { background: #dcfce7; color: #166534; }
+    .cat-Work   { background: #ede9fe; color: #5b21b6; }
+    .cat-General{ background: #e2e8f0; color: #475569; }
+
+    /* ── Empty / Loading ─────────────────────────────────── */
+    .empty {
+      text-align: center;
+      padding: 2.5rem;
+      color: var(--muted);
+      font-size: .9rem;
+    }
+    .empty .icon { font-size: 2.5rem; display: block; margin-bottom: .5rem; }
+
+    /* ── Toast ───────────────────────────────────────────── */
+    #toast {
+      position: fixed;
+      bottom: 1.5rem;
+      right: 1.5rem;
+      padding: .8rem 1.3rem;
+      border-radius: 8px;
+      font-size: .88rem;
+      font-weight: 600;
+      color: #fff;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .3s;
+      z-index: 999;
+      max-width: 300px;
+    }
+    #toast.show { opacity: 1; }
+    #toast.success { background: var(--success); }
+    #toast.error   { background: var(--danger);  }
+    #toast.warn    { background: var(--warn);    }
+
+    /* ── Modal ───────────────────────────────────────────── */
+    .modal-overlay {
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,.45);
+      display: flex; align-items: center; justify-content: center;
+      z-index: 100;
+      opacity: 0; pointer-events: none;
+      transition: opacity .2s;
+    }
+    .modal-overlay.open { opacity: 1; pointer-events: all; }
+    .modal {
+      background: #fff;
+      border-radius: 12px;
+      padding: 1.6rem 2rem;
+      width: 380px;
+      max-width: 95vw;
+      box-shadow: 0 10px 40px rgba(0,0,0,.2);
+    }
+    .modal h3 { font-size: 1.05rem; margin-bottom: .5rem; }
+    .modal p  { font-size: .88rem; color: var(--muted); margin-bottom: 1.2rem; }
+    .modal-actions { display: flex; gap: .7rem; justify-content: flex-end; }
+
+    @media (max-width: 768px) {
+      main { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <span class="logo">📋</span>
+  <h1>Contact Directory</h1>
+  <span>Compliance Project – Option 3</span>
+</header>
+
+<main>
+  <!-- ── Left: Form Panel ─────────────────────────────── -->
+  <aside>
+    <div class="card">
+      <h2 id="form-title">➕ Add Contact</h2>
+
+      <input type="hidden" id="edit-id" />
+
+      <div class="form-group">
+        <label for="name">Full Name *</label>
+        <input type="text" id="name" placeholder="e.g. Maria Santos" />
+      </div>
+      <div class="form-group">
+        <label for="phone">Phone Number *</label>
+        <input type="text" id="phone" placeholder="e.g. 09171234567" />
+      </div>
+      <div class="form-group">
+        <label for="email">Email Address *</label>
+        <input type="email" id="email" placeholder="e.g. maria@email.com" />
+      </div>
+      <div class="form-group">
+        <label for="address">Address</label>
+        <input type="text" id="address" placeholder="Street, City" />
+      </div>
+      <div class="form-group">
+        <label for="category">Category</label>
+        <select id="category">
+          <option value="General">General</option>
+          <option value="Family">Family</option>
+          <option value="Friend">Friend</option>
+          <option value="Work">Work</option>
+        </select>
+      </div>
+
+      <div style="display:flex;gap:.6rem;margin-top:1rem;">
+        <button class="btn btn-primary" id="submit-btn" onclick="submitForm()">Save Contact</button>
+      </div>
+      <div style="margin-top:.6rem;">
+        <button class="btn btn-secondary" style="width:100%;justify-content:center;" onclick="resetForm()">Clear Form</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ── Right: Table Panel ───────────────────────────── -->
+  <section>
+    <div class="card">
+      <h2>📒 All Contacts</h2>
+
+      <div class="search-row">
+        <input type="text" id="search-input" placeholder="🔍 Search by name…" oninput="onSearch()" />
+        <button class="btn btn-secondary" onclick="loadContacts()">Refresh</button>
+      </div>
+
+      <div class="stats" id="stats-row"></div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Name</th>
+              <th>Phone</th>
+              <th>Email</th>
+              <th>Category</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="table-body">
+            <tr><td colspan="6" class="empty"><span class="icon">⏳</span>Loading…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- ── Delete Confirm Modal ──────────────────────────────── -->
+<div class="modal-overlay" id="modal">
+  <div class="modal">
+    <h3>🗑️ Delete Contact</h3>
+    <p>Are you sure you want to delete <strong id="modal-name"></strong>? This action cannot be undone.</p>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-danger" onclick="confirmDelete()">Delete</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Toast ─────────────────────────────────────────────── -->
+<div id="toast"></div>
+
+<script>
+  const API = '/api/contacts';
+  let deleteTargetId = null;
+  let searchTimer    = null;
+
+  // ── Toast ─────────────────────────────────────────────────
+  function showToast(msg, type = 'success') {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.className   = `show ${type}`;
+    setTimeout(() => { t.className = ''; }, 3000);
+  }
+
+  // ── Load all contacts ─────────────────────────────────────
+  async function loadContacts(search = '') {
+    const url  = search ? `${API}?search=${encodeURIComponent(search)}` : API;
+    const tbody = document.getElementById('table-body');
+    tbody.innerHTML = `<tr><td colspan="6" class="empty"><span class="icon">⏳</span>Loading…</td></tr>`;
+
+    try {
+      const res  = await fetch(url);
+      const json = await res.json();
+      renderTable(json.data || []);
+    } catch {
+      tbody.innerHTML = `<tr><td colspan="6" class="empty"><span class="icon">❌</span>Could not connect to server.</td></tr>`;
+    }
+  }
+
+  // ── Render table ──────────────────────────────────────────
+  function renderTable(contacts) {
+    const tbody    = document.getElementById('table-body');
+    const statsRow = document.getElementById('stats-row');
+
+    statsRow.innerHTML = `<span class="badge">Total: ${contacts.length}</span>` +
+      ['Family','Friend','Work','General'].map(cat => {
+        const n = contacts.filter(c => c.category === cat).length;
+        return n ? `<span class="badge">${cat}: ${n}</span>` : '';
+      }).join('');
+
+    if (!contacts.length) {
+      tbody.innerHTML = `<tr><td colspan="6" class="empty"><span class="icon">📭</span>No contacts found.</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = contacts.map((c, i) => `
+      <tr>
+        <td style="color:var(--muted);font-size:.8rem">${i + 1}</td>
+        <td><strong>${esc(c.name)}</strong>${c.address ? `<br><small style="color:var(--muted)">${esc(c.address)}</small>` : ''}</td>
+        <td>${esc(c.phone)}</td>
+        <td style="font-size:.83rem">${esc(c.email)}</td>
+        <td><span class="cat-badge cat-${c.category}">${c.category}</span></td>
+        <td>
+          <button class="btn btn-edit btn-sm" onclick='editContact(${JSON.stringify(c)})'>✏️ Edit</button>
+          <button class="btn btn-danger btn-sm" onclick="openDeleteModal(${c.id},'${esc(c.name)}')" style="margin-left:.3rem">🗑️</button>
+        </td>
+      </tr>`).join('');
+  }
+
+  // ── Search (debounced) ────────────────────────────────────
+  function onSearch() {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(() => {
+      loadContacts(document.getElementById('search-input').value.trim());
+    }, 350);
+  }
+
+  // ── Submit form (create / update) ─────────────────────────
+  async function submitForm() {
+    const id       = document.getElementById('edit-id').value;
+    const payload  = {
+      name:     document.getElementById('name').value.trim(),
+      phone:    document.getElementById('phone').value.trim(),
+      email:    document.getElementById('email').value.trim(),
+      address:  document.getElementById('address').value.trim(),
+      category: document.getElementById('category').value,
+    };
+
+    // Basic validation
+    let valid = true;
+    ['name','phone','email'].forEach(f => {
+      const el = document.getElementById(f);
+      if (!payload[f]) { el.classList.add('required-err'); valid = false; }
+      else              el.classList.remove('required-err');
+    });
+    if (!valid) { showToast('Please fill in all required fields.', 'warn'); return; }
+
+    try {
+      const method = id ? 'PUT' : 'POST';
+      const url    = id ? `${API}/${id}` : API;
+      const res    = await fetch(url, {
+        method,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      const json = await res.json();
+
+      if (!json.success) { showToast(json.message, 'error'); return; }
+
+      showToast(id ? '✅ Contact updated!' : '✅ Contact added!', 'success');
+      resetForm();
+      loadContacts(document.getElementById('search-input').value.trim());
+    } catch {
+      showToast('Server error. Make sure the backend is running.', 'error');
+    }
+  }
+
+  // ── Populate form for editing ─────────────────────────────
+  function editContact(c) {
+    document.getElementById('edit-id').value   = c.id;
+    document.getElementById('name').value      = c.name;
+    document.getElementById('phone').value     = c.phone;
+    document.getElementById('email').value     = c.email;
+    document.getElementById('address').value   = c.address || '';
+    document.getElementById('category').value  = c.category;
+    document.getElementById('form-title').textContent = '✏️ Edit Contact';
+    document.getElementById('submit-btn').textContent = '💾 Update Contact';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  // ── Reset form ────────────────────────────────────────────
+  function resetForm() {
+    ['edit-id','name','phone','email','address'].forEach(id => document.getElementById(id).value = '');
+    document.getElementById('category').value = 'General';
+    document.getElementById('form-title').textContent = '➕ Add Contact';
+    document.getElementById('submit-btn').textContent = 'Save Contact';
+    ['name','phone','email'].forEach(f => document.getElementById(f).classList.remove('required-err'));
+  }
+
+  // ── Delete modal ──────────────────────────────────────────
+  function openDeleteModal(id, name) {
+    deleteTargetId = id;
+    document.getElementById('modal-name').textContent = name;
+    document.getElementById('modal').classList.add('open');
+  }
+  function closeModal() {
+    document.getElementById('modal').classList.remove('open');
+    deleteTargetId = null;
+  }
+  async function confirmDelete() {
+    if (!deleteTargetId) return;
+    closeModal();
+    try {
+      const res  = await fetch(`${API}/${deleteTargetId}`, { method: 'DELETE' });
+      const json = await res.json();
+      if (json.success) {
+        showToast('🗑️ Contact deleted.', 'success');
+        loadContacts(document.getElementById('search-input').value.trim());
+      } else {
+        showToast(json.message, 'error');
+      }
+    } catch {
+      showToast('Delete failed.', 'error');
+    }
+  }
+
+  // ── Escape HTML ───────────────────────────────────────────
+  function esc(str) {
+    if (!str) return '';
+    return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  // ── Close modal on overlay click ──────────────────────────
+  document.getElementById('modal').addEventListener('click', function(e) {
+    if (e.target === this) closeModal();
+  });
+
+  // ── Init ──────────────────────────────────────────────────
+  loadContacts();
+</script>
+</body>
+</html>
